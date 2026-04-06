@@ -2853,13 +2853,13 @@ def _inject_studio_styles() -> None:
 
     /* Serial + Public Access badge: shrink and reposition */
     .sal-serial {
-      font-size: 0.42rem !important;
+      font-size: 0.52rem !important;
       top: 0.2rem !important;
       right: 0.3rem !important;
       padding: 0.06rem 0.2rem !important;
     }
     .sal-sovereign-header > div[style*="PUBLIC ACCESS"] {
-      font-size: 0.45rem !important;
+      font-size: 0.52rem !important;
       padding: 0.1rem 0.3rem !important;
       top: 0.2rem !important;
       left: 0.3rem !important;
@@ -2882,7 +2882,7 @@ def _inject_studio_styles() -> None:
 
     /* Credibility ticker: smaller */
     .sal-sovereign-header::before {
-      font-size: 0.36rem !important;
+      font-size: 0.55rem !important;
       letter-spacing: 0.1em !important;
     }
 
@@ -3041,6 +3041,8 @@ def _inject_studio_styles() -> None:
       height: 50px !important;
       top: 0.5rem !important;
       right: 0.5rem !important;
+      overflow: hidden !important;
+      border-radius: 50% !important;
     }
     .sal-landing-directive {
       font-size: 0.82rem !important;
@@ -6521,12 +6523,12 @@ def main() -> None:
             st.session_state["dark_mode"] = not _dm
             st.rerun()
 
-        with st.expander("Environment"):
-            st.write(f"Browse mode: `{browse_mode}`")
-            st.write(f"Live connected: `{live_connected}`")
-            st.write(f"Vault unlocked: `{st.session_state.get('vault_unlocked', False)}`")
-            st.write(f"SUPABASE_URL set: `{bool(_resolve_supabase_url())}`")
-            st.write(f"SUPABASE_KEY set: `{bool(_resolve_supabase_key())}`")
+        st.markdown(
+            '<p style="font-family:\'Courier New\',monospace;font-size:0.55rem;'
+            'color:#94a3b8;letter-spacing:0.08em;text-align:center;margin-top:0.5rem">'
+            f'{"LIVE" if live_connected else "BROWSE"} MODE</p>',
+            unsafe_allow_html=True,
+        )
 
     if browse_mode:
         st.info(

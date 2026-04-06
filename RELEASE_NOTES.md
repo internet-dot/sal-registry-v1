@@ -1,4 +1,60 @@
-# SAL v1.0 Release Notes
+# SAL Release Notes
+
+---
+
+## v1.2.0 — Open Public Standard
+Date: 2026-04-06
+Status: **LIVE — Open Standard, Zero Gates**
+Branch: `sovereign-adoption-pivot`
+
+### Architecture Pivot
+SAL transitions from a gated product to an open public protocol.
+All 1,095 SOC-aligned role specifications are now freely accessible
+with no login, no paywall, and no API key required.
+
+### What Changed
+
+**Open Standard Pivot**
+- Removed site password gate (SITE_PASSWORD block deleted)
+- Removed freemium auth system (authenticated, daily_export_count, auth_provider)
+- Removed server-side redaction (redacted placeholders, CTA card, blur CSS)
+- Forced payment_verified=True — MCP export unlocked for all users
+- Replaced Stripe checkout with optional "Support the Standard" donation link
+- Updated CTA: "OPEN LOGIC FOR AI AGENTS" + "CONTRIBUTE TO THE STANDARD"
+- Rewrote README as open public registry with contribution guide
+
+**Landing Hero (Automated Mirror)**
+- New _render_landing_hero() renders a random SOC role's full logic
+  specification on first load — zero-click value demonstration
+- Hourly rotation via UTC-seeded RNG (stable within session)
+- Displays: role title, SOC code, primary directive, first 3 execution
+  steps (SAL Protocol), toolbox pills (first 8)
+- Massive blue CTA: "EXPLORE THE 1,095-ROLE REGISTRY" dismisses landing
+- Auto-dismisses when user selects any role
+
+**Mobile-First Responsive**
+- Comprehensive @media (max-width: 768px) block (~250 lines CSS)
+- Sovereign header: trio grid stacks to single column, seal 200px
+- Touch targets: 48px minimum on all buttons
+- Toolbox pills, guardrails, spec cards all wrap cleanly
+- Sales floor tiles stack single-column
+- Sidebar defaults collapsed
+
+**Security Hardening**
+- Removed debug Environment expander from sidebar
+- All mobile font sizes above 0.5rem accessibility minimum
+- Landing seal overflow:hidden enforced on mobile
+- All user-facing strings escape()'d — zero XSS vectors
+- No hardcoded secrets (all via st.secrets / os.getenv)
+
+**Header: "PUBLIC ACCESS V1.2" badge** — green glow, top-left of sovereign header
+**Footer:** SAL v1.2.0 | Open Public Standard | Federal-Grade Precision
+
+### Deployment
+- App: Streamlit Cloud (auto-deploys from main branch)
+- Config: Set SUPABASE_URL + SUPABASE_KEY in secrets for live data
+- Browse mode: Mock Global Registry active if no Supabase keys
+- Optional: Set DONATE_LINK env var to enable "Support the Standard" button
 
 ---
 
