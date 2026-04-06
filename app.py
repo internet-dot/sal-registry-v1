@@ -3090,6 +3090,29 @@ def _inject_studio_styles() -> None:
       padding: 0.75rem 1rem !important;
       letter-spacing: 0.08em !important;
     }
+
+    /* ── Vertical node stack: clean spacing for sal-stack-label ── */
+    .sal-stack-label {
+      font-size: 0.6rem !important;
+      letter-spacing: 0.1em !important;
+      margin: 0.5rem 0 0.3rem !important;
+      padding-bottom: 0.15rem !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+
+    /* ── Node columns: remove excess inner padding on mobile ── */
+    div[data-testid="stColumn"]:has(div.sal-col-bureau-anchor) > div,
+    div[data-testid="stColumn"]:has(div.sal-col-authority-anchor) > div,
+    div[data-testid="stColumn"]:has(div.sal-col-engine-anchor) > div {
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+    }
+
+    /* ── Prevent any column from overflowing viewport ── */
+    div[data-testid="stColumn"] {
+      overflow-x: hidden !important;
+    }
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -6391,6 +6414,10 @@ def main() -> None:
         st.session_state["dark_mode"] = False
     if "active_intent" not in st.session_state:
         st.session_state["active_intent"] = None
+    # ── Big Red Button: force-unlock all gates on every run ──
+    # 'unlocked' is the canonical paywall key; set True unconditionally so no
+    # code path can re-lock the app after startup.
+    st.session_state["unlocked"] = True
     # ── Open Standard: all exports unlocked for public access ──
     st.session_state["payment_verified"] = True
     if "landing_dismissed" not in st.session_state:
@@ -6581,10 +6608,15 @@ def main() -> None:
         st.session_state["landing_dismissed"] = True
 
     verified_count = counts.get("agent_logic", 1095)
+    # Footer links to the canonical live URL (native Streamlit Cloud — no dead .ai domain)
     _footer_html = (
         f'<div class="sal-footer">'
         f'<span class="sal-footer-metric">{verified_count:,} Verified Roles</span>'
         f'SAL v1.2.0 &nbsp;|&nbsp; Open Public Standard &nbsp;|&nbsp; Federal-Grade Precision'
+        f'<br><a href="https://sal-registry-v1-9ozcn4anauizepp4nbbrk6.streamlit.app" '
+        f'target="_blank" rel="noopener noreferrer" '
+        f'style="color:#1d4ed8;font-size:0.65rem;text-decoration:none;letter-spacing:0.04em;">'
+        f'sal-registry-v1-9ozcn4anauizepp4nbbrk6.streamlit.app</a>'
         f'</div>'
     )
 
