@@ -2118,7 +2118,56 @@ def _render_logic_spec_html_card(*, selected_soc: str, chosen_row: dict[str, Any
 </div>
 """, unsafe_allow_html=True)
     else:
-        # ── BLURRED TEASE: public hook (role + SOC + directive) + blurred restricted ──
+        # ── BLURRED TEASE: public hook (role + SOC + directive) ──────────────
+        # SECURITY: restricted data is REDACTED at the Python level.
+        # Only decoy placeholder content is sent to the frontend — the real
+        # execution steps, toolbox manifest, and guardrails never leave the
+        # server for unauthenticated users.
+        _redacted_steps = (
+            "<div class='sal-section'><h5>Execution Steps (SAL Protocol)</h5>"
+            "<ol>"
+            "<li><strong>1</strong><br>Assess requirements and evaluate design feasibility against ██████████ standards.</li>"
+            "<li><strong>2</strong><br>Implement ██████████ patterns using ██████████ methodology and ██████████ tooling.</li>"
+            "<li><strong>3</strong><br>Validate compliance with ██████████ protocols and ██████████ quality gates.</li>"
+            "<li><strong>4</strong><br>Deploy to ██████████ infrastructure with ██████████ monitoring enabled.</li>"
+            "<li><strong>5</strong><br>Conduct ██████████ review and submit ██████████ certification artifacts.</li>"
+            "</ol></div>"
+        )
+        _redacted_tb = (
+            "<div class='sal-section'>"
+            "<span style='font-family:\"Courier New\",monospace;font-size:0.65rem;font-weight:700;"
+            "letter-spacing:0.1em;color:#1d4ed8;text-transform:uppercase;"
+            "border-bottom:2px double #1d4ed8;padding-bottom:0.25rem;margin-bottom:0.4rem;"
+            "display:block'>TOOLBOX&nbsp;MANIFEST&nbsp;&#9670;&nbsp;REQUIRED&nbsp;CAPABILITIES</span>"
+            "<div class='sal-toolbox-manifest'>"
+            "<div class='sal-toolbox-category'>"
+            "<span class='sal-toolbox-cat-label'>&#9672;&nbsp;TOOLS</span>"
+            "<div class='sal-toolbox-pills'>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "<span class='sal-toolbox-pill'>██████████</span>"
+            "</div></div></div></div>"
+        )
+        _redacted_gr = (
+            "<div class='sal-section' style='border-top:2px solid #dcfce7;margin-top:1rem;padding-top:0.85rem'>"
+            "<span style='font-family:\"Courier New\",monospace;font-size:0.65rem;font-weight:700;"
+            "letter-spacing:0.1em;color:#059669;text-transform:uppercase;border-bottom:2px double #059669;"
+            "padding-bottom:0.25rem;margin-bottom:0.5rem;display:block'>"
+            "&#9632; COMPLIANCE GUARDRAILS &nbsp;&#9670;&nbsp; SAFETY PROTOCOLS</span>"
+            "<ul style='margin:0 0 0.6rem;padding-left:1rem'>"
+            "<li style='margin:0.22rem 0;font-size:0.82rem;color:#334155'>"
+            "<span style='color:#059669;margin-right:0.4rem'>&#10003;</span>██████████ ██████████ ██████████</li>"
+            "<li style='margin:0.22rem 0;font-size:0.82rem;color:#334155'>"
+            "<span style='color:#059669;margin-right:0.4rem'>&#10003;</span>██████████ ██████████ ██████████</li>"
+            "<li style='margin:0.22rem 0;font-size:0.82rem;color:#334155'>"
+            "<span style='color:#059669;margin-right:0.4rem'>&#10003;</span>██████████ ██████████ ██████████</li>"
+            "</ul></div>"
+        )
         st.markdown(f"""
 <div class="{doc_class}">
   <div class="sal-watermark-layer" aria-hidden="true"><span>SAL: OFFICIAL SOURCE OF TRUTH</span></div>
@@ -2136,9 +2185,9 @@ def _render_logic_spec_html_card(*, selected_soc: str, chosen_row: dict[str, Any
     {pd_html}
     <div class="sal-restricted-wrap">
       <div class="sal-restricted-blur">
-        {steps_html}
-        {tb_html}
-        {gr_html}
+        {_redacted_steps}
+        {_redacted_tb}
+        {_redacted_gr}
       </div>
     </div>
     <p style="font-size:0.78rem;color:#64748b;margin:0.8rem 0 0">Rendered: {rendered_ts}</p>
