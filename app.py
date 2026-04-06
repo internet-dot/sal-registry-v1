@@ -4,6 +4,7 @@ import base64
 import json
 import math
 import os
+import random
 import re
 import traceback
 from html import escape
@@ -3023,6 +3024,33 @@ def _inject_studio_styles() -> None:
       min-width: 45% !important;
       flex: 1 1 45% !important;
     }
+
+    /* ── Landing hero: mobile ── */
+    .sal-landing-hero {
+      padding: 0 0.25rem !important;
+    }
+    .sal-landing-card {
+      padding: 1rem 0.75rem 0 !important;
+    }
+    .sal-landing-title {
+      font-size: 1rem !important;
+      padding-right: 3.5rem !important;
+    }
+    .sal-landing-card-seal {
+      width: 50px !important;
+      height: 50px !important;
+      top: 0.5rem !important;
+      right: 0.5rem !important;
+    }
+    .sal-landing-directive {
+      font-size: 0.82rem !important;
+    }
+    .sal-landing-cta-wrap + div .stButton > button,
+    .sal-landing-cta-anchor ~ div .stButton > button {
+      font-size: 0.78rem !important;
+      padding: 0.75rem 1rem !important;
+      letter-spacing: 0.08em !important;
+    }
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -3877,6 +3905,182 @@ def _inject_studio_styles() -> None:
     border: none !important;
     background: transparent !important;
     padding: 0.1rem 1rem 0.25rem !important;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     LANDING HERO — Featured Role Preview (Automated Mirror)
+     ══════════════════════════════════════════════════════════════════════════ */
+  .sal-landing-hero {
+    max-width: 720px;
+    margin: 0 auto 1.5rem;
+    padding: 0 0.5rem;
+  }
+  .sal-landing-featured-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Courier New','Lucida Console',monospace;
+    font-size: 0.62rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #f0fdf4;
+    background: #14532d;
+    border: 1px solid #16a34a;
+    border-radius: 3px;
+    padding: 0.2rem 0.6rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 0 10px rgba(22,163,74,0.35);
+  }
+  .sal-landing-featured-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    display: inline-block;
+    box-shadow: 0 0 6px #22c55e;
+    animation: sal-pulse 1.8s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .sal-landing-card {
+    background: #ffffff;
+    border: 2px solid #c7d7fd;
+    border-radius: 6px;
+    padding: 1.5rem 1.75rem 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06), 0 0 0 1px rgba(29,78,216,0.04);
+  }
+  .sal-landing-card-seal {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    overflow: hidden;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+  }
+  .sal-landing-card-seal img {
+    width: 113%;
+    height: 113%;
+    object-fit: cover;
+    object-position: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+  }
+  .sal-landing-title {
+    font-family: 'Arial','Helvetica Neue',sans-serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #0b2a6f;
+    margin: 0 0 0.15rem;
+    line-height: 1.25;
+    padding-right: 5rem;
+  }
+  .sal-landing-soc {
+    font-family: 'Courier New',monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #f0f4ff;
+    border: 1px solid #c7d7fd;
+    padding: 0.05rem 0.35rem;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+  .sal-landing-directive {
+    font-size: 0.92rem;
+    color: #334155;
+    line-height: 1.6;
+    margin: 0 0 0.85rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #e8ecf4;
+  }
+  .sal-landing-steps-label {
+    font-family: 'Courier New',monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #1d4ed8;
+    margin: 0 0 0.35rem;
+  }
+  .sal-landing-card ol.sal-steps {
+    margin: 0 0 0.5rem;
+    padding-left: 1.2rem;
+    font-size: 0.84rem;
+    color: #334155;
+    line-height: 1.6;
+  }
+  .sal-landing-card ol.sal-steps li {
+    margin-bottom: 0.35rem;
+  }
+  .sal-landing-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0.5rem 0 0;
+  }
+  .sal-landing-pills span {
+    background: #071540;
+    border: 1px solid #1d4ed844;
+    border-radius: 2px;
+    font-family: 'Courier New',monospace;
+    font-size: 0.55rem;
+    color: #93c5fd;
+    padding: 0.15rem 0.4rem;
+    letter-spacing: 0.04em;
+  }
+  .sal-landing-fade {
+    height: 4rem;
+    background: linear-gradient(to bottom, transparent 0%, #ffffff 90%);
+    margin-top: -3rem;
+    position: relative;
+    z-index: 2;
+  }
+  .sal-landing-cta-wrap {
+    text-align: center;
+    margin: 1rem 0 0.5rem;
+  }
+  /* Override Streamlit button for the massive CTA */
+  .sal-landing-cta-wrap + div .stButton > button,
+  .sal-landing-cta-anchor ~ div .stButton > button {
+    background: linear-gradient(135deg, #0b2a6f 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    font-family: 'Courier New',monospace !important;
+    font-size: 1rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    padding: 1rem 2rem !important;
+    min-height: 56px !important;
+    border: 2px solid #1d4ed8 !important;
+    border-radius: 6px !important;
+    box-shadow: 0 4px 20px rgba(29,78,216,0.3) !important;
+    transition: box-shadow 0.2s, transform 0.15s !important;
+  }
+  .sal-landing-cta-wrap + div .stButton > button:hover,
+  .sal-landing-cta-anchor ~ div .stButton > button:hover {
+    box-shadow: 0 6px 28px rgba(29,78,216,0.45) !important;
+    transform: translateY(-1px) !important;
+  }
+  .sal-landing-meta {
+    text-align: center;
+    margin: 0.75rem 0 0;
+  }
+  .sal-landing-meta span {
+    font-family: 'Courier New',monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #94a3b8;
+    text-transform: uppercase;
   }
 
 </style>
@@ -5459,6 +5663,90 @@ def _render_ai_sales_floor() -> None:
     </script>""", height=0, scrolling=False)
 
 
+# ── Landing Hero — Featured Role Preview ────────────────────────────────────
+
+def _render_landing_hero() -> None:
+    """Automated Mirror: renders a random SOC role as a premium preview card.
+    Rotates hourly (seeded by UTC hour) but stays stable across reruns within the same hour.
+    """
+    # Deterministic random: rotate every hour
+    _seed = int(datetime.now(timezone.utc).strftime("%Y%m%d%H"))
+    _rng = random.Random(_seed)
+    # Pick a non-custom role (exclude vault IP)
+    _candidates = [r for r in _MOCK_REGISTRY if not r.get("is_custom")]
+    if not _candidates:
+        return
+    _role = _rng.choice(_candidates)
+    _soc = str(_role.get("soc_code", ""))
+    _title = str(_role.get("title", ""))
+    _logic = _demo_fetch_agent_logic_detail(_soc)
+    if not _logic:
+        return
+
+    _pd = str(_logic.get("primary_directive") or "")
+    _raw_steps = _normalize_steps(_logic.get("step_by_step_json"))
+    _steps_3 = _raw_steps[:3]  # First 3 steps only
+    _steps_html = _steps_to_html(_steps_3)
+
+    # Toolbox pills — flatten and limit to first 8
+    _tb = _logic.get("toolbox_requirements")
+    _pills_html = ""
+    if _tb:
+        _flat_tools: list[str] = []
+        if isinstance(_tb, dict):
+            for _vals in _tb.values():
+                if isinstance(_vals, list):
+                    _flat_tools.extend(str(v) for v in _vals)
+                else:
+                    _flat_tools.append(str(_vals))
+        elif isinstance(_tb, list):
+            _flat_tools = [str(t) for t in _tb]
+        _flat_tools = _flat_tools[:8]
+        if _flat_tools:
+            _pills_inner = "".join(
+                f"<span>{escape(t)}</span>" for t in _flat_tools
+            )
+            _pills_html = f"<div class='sal-landing-pills'>{_pills_inner}</div>"
+
+    _seal_uri = _great_seal_data_uri()
+
+    st.markdown(f"""
+<div class="sal-landing-hero">
+  <div class="sal-landing-featured-label">
+    <span class="sal-landing-featured-dot"></span>
+    FEATURED ROLE PREVIEW
+  </div>
+  <div class="sal-landing-card">
+    <div class="sal-landing-card-seal">
+      <img src="{_seal_uri}" alt="" />
+    </div>
+    <div class="sal-landing-title">{escape(_title)}</div>
+    <span class="sal-landing-soc">{escape(_soc)}</span>
+    <div class="sal-landing-directive">{escape(_pd)}</div>
+    <div class="sal-landing-steps-label">EXECUTION STEPS (SAL PROTOCOL)</div>
+    {_steps_html}
+    {_pills_html}
+  </div>
+  <div class="sal-landing-fade"></div>
+  <div class="sal-landing-cta-wrap">
+    <div class="sal-landing-meta">
+      <span>1,095 ROLES &nbsp;&#9670;&nbsp; 22 SOC DIVISIONS &nbsp;&#9670;&nbsp; O&#x2217;NET VERIFIED &nbsp;&#9670;&nbsp; MCP-READY</span>
+    </div>
+  </div>
+  <div class="sal-landing-cta-anchor"></div>
+</div>
+""", unsafe_allow_html=True)
+
+    if st.button(
+        "EXPLORE THE 1,095-ROLE REGISTRY \u2192",
+        key="sal_landing_explore",
+        use_container_width=True,
+        type="primary",
+    ):
+        st.session_state["landing_dismissed"] = True
+        st.rerun()
+
+
 def _render_col_authority(*, client, browse_mode: bool) -> None:
     """Full-width: Search (greeting) → AI Sales Floor → Sector Seals → SOC Tree."""
     st.markdown(
@@ -6066,6 +6354,8 @@ def main() -> None:
         st.session_state["active_intent"] = None
     # ── Open Standard: all exports unlocked for public access ──
     st.session_state["payment_verified"] = True
+    if "landing_dismissed" not in st.session_state:
+        st.session_state["landing_dismissed"] = False
 
     _inject_studio_styles()
 
@@ -6247,6 +6537,24 @@ def main() -> None:
     # ── Sovereign document header ──
     st.markdown(_sovereign_header_html(), unsafe_allow_html=True)
 
+    # ── Landing hero: auto-dismiss if user already selected a role ──
+    if st.session_state.get("active_soc"):
+        st.session_state["landing_dismissed"] = True
+
+    verified_count = counts.get("agent_logic", 1095)
+    _footer_html = (
+        f'<div class="sal-footer">'
+        f'<span class="sal-footer-metric">{verified_count:,} Verified Roles</span>'
+        f'SAL v1.2.0 &nbsp;|&nbsp; Open Public Standard &nbsp;|&nbsp; Federal-Grade Precision'
+        f'</div>'
+    )
+
+    if not st.session_state.get("landing_dismissed"):
+        _render_landing_hero()
+        _render_sal_seal_cta()
+        st.markdown(_footer_html, unsafe_allow_html=True)
+        st.stop()
+
     # ── Full-width stacked layout: Authority (seals + search + tree) → Spec ──
     _render_col_authority(client=client, browse_mode=browse_mode)
     _render_col_engine(client=client, browse_mode=browse_mode)
@@ -6258,14 +6566,7 @@ def main() -> None:
     _render_sal_seal_cta()
 
     # ── Footer ──
-    verified_count = counts.get("agent_logic", 1095)
-    st.markdown(
-        f'<div class="sal-footer">'
-        f'<span class="sal-footer-metric">{verified_count:,} Verified Roles</span>'
-        f'SAL v1.2.0 &nbsp;|&nbsp; Open Public Standard &nbsp;|&nbsp; Federal-Grade Precision'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown(_footer_html, unsafe_allow_html=True)
 
 
 main()
