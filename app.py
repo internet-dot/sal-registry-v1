@@ -2780,10 +2780,249 @@ def _inject_studio_styles() -> None:
   .sal-footer { text-align: center; padding: 1rem 0 0.6rem; font-size: 0.72rem; color: #64748b; border-top: 1px solid #e8ecf4; margin-top: 1.2rem; }
   .sal-footer-metric { font-size: 1.15rem; font-weight: 900; color: #0b2a6f; display: block; margin-bottom: 0.25rem; }
 
-  /* Mobile: stack columns */
+  /* ══════════════════════════════════════════════════════════════════════════
+     MOBILE-FIRST RESPONSIVE — < 768px
+     Industrial-grade public utility feel on touch devices.
+     ══════════════════════════════════════════════════════════════════════════ */
   @media (max-width: 768px) {
-    div[data-testid="stColumn"] { width: 100% !important; flex: 100% !important; max-width: 100% !important; }
-    .sal-col-wrap { min-height: unset; margin-bottom: 1rem; }
+
+    /* ── Global: kill wide margins, reclaim full screen ── */
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
+      max-width: 100% !important;
+    }
+    section[data-testid="stSidebar"] {
+      transform: translateX(-100%);
+    }
+
+    /* ── Stack all columns vertically ── */
+    div[data-testid="stHorizontalBlock"] {
+      flex-direction: column !important;
+      gap: 0.5rem !important;
+    }
+    div[data-testid="stColumn"] {
+      width: 100% !important;
+      flex: 100% !important;
+      max-width: 100% !important;
+    }
+    .sal-col-wrap { min-height: unset; margin-bottom: 0.75rem; }
+
+    /* ── Sovereign header: stack flanks below seal ── */
+    .sal-header-trio {
+      grid-template-columns: 1fr !important;
+      grid-template-rows: auto auto auto !important;
+      padding: 0.3rem 0.5rem 0 !important;
+      gap: 0 !important;
+    }
+    .sal-header-center {
+      width: 200px !important;
+      grid-row: 1 !important;
+      margin: 0 auto !important;
+    }
+    .sal-eagle-wrap {
+      width: 200px !important;
+      height: 200px !important;
+    }
+    .sal-header-flank {
+      padding: 0.4rem 0 !important;
+    }
+    .sal-header-flank-left {
+      grid-row: 2 !important;
+    }
+    .sal-header-flank-right {
+      grid-row: 3 !important;
+    }
+    .sal-header-flank-left .sal-flank-text,
+    .sal-header-flank-right .sal-flank-text {
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      align-items: center !important;
+      text-align: center !important;
+      gap: 0.15rem 0.5rem !important;
+    }
+    .sal-flank-text span {
+      font-size: 0.52rem !important;
+      white-space: nowrap !important;
+    }
+    .sal-flank-wm { display: none !important; }
+    .sal-flank-rule { display: none !important; }
+
+    /* Serial + Public Access badge: shrink and reposition */
+    .sal-serial {
+      font-size: 0.42rem !important;
+      top: 0.2rem !important;
+      right: 0.3rem !important;
+      padding: 0.06rem 0.2rem !important;
+    }
+    .sal-sovereign-header > div[style*="PUBLIC ACCESS"] {
+      font-size: 0.45rem !important;
+      padding: 0.1rem 0.3rem !important;
+      top: 0.2rem !important;
+      left: 0.3rem !important;
+    }
+
+    /* Ribbon title: allow wrapping */
+    .sal-ribbon-title {
+      white-space: normal !important;
+      font-size: 0.7rem !important;
+      letter-spacing: 0.1em !important;
+    }
+    .sal-ribbon-sub {
+      white-space: normal !important;
+      font-size: 0.55rem !important;
+      letter-spacing: 0.06em !important;
+    }
+    .sal-ribbon-outer {
+      margin: 0 0.15rem 0.4rem !important;
+    }
+
+    /* Credibility ticker: smaller */
+    .sal-sovereign-header::before {
+      font-size: 0.36rem !important;
+      letter-spacing: 0.1em !important;
+    }
+
+    /* ── Logic Spec card: vertical stack, no overflow ── */
+    .sal-doc {
+      margin: 0 !important;
+      border-radius: 4px !important;
+    }
+    .sal-doc-content {
+      padding: 0.6rem 0.5rem !important;
+    }
+    .sal-doc h4 {
+      font-size: 0.72rem !important;
+      padding-right: 4rem !important;
+    }
+    .sal-notary-seal {
+      width: 55px !important;
+      height: 55px !important;
+      top: 0.3rem !important;
+      right: 0.3rem !important;
+    }
+    .sal-cert-meta {
+      font-size: 0.5rem !important;
+    }
+    .sal-cert-serial {
+      display: block !important;
+      margin-top: 0.15rem !important;
+    }
+    .sal-section {
+      overflow-x: hidden !important;
+      word-break: break-word !important;
+    }
+    .sal-doc-content ol,
+    .sal-doc-content ul {
+      padding-left: 0.8rem !important;
+    }
+    .sal-doc-content ol li,
+    .sal-doc-content ul li {
+      font-size: 0.78rem !important;
+      line-height: 1.5 !important;
+    }
+
+    /* Toolbox pills: smaller on mobile, ensure wrapping */
+    .sal-toolbox-manifest {
+      padding: 0.4rem 0.5rem !important;
+    }
+    .sal-toolbox-pill {
+      font-size: 0.5rem !important;
+      padding: 0.12rem 0.3rem !important;
+    }
+    .sal-toolbox-pills {
+      gap: 0.2rem !important;
+    }
+
+    /* ── Touch targets: 48px minimum tap height ── */
+    .stButton > button {
+      min-height: 48px !important;
+      padding: 0.6rem 1rem !important;
+      font-size: 0.82rem !important;
+    }
+    /* Cert CTA and export buttons */
+    .sal-cert-cta-anchor ~ div div[data-testid="stButton"] > button {
+      min-height: 48px !important;
+      padding: 0.7rem 1.25rem !important;
+      font-size: 0.78rem !important;
+    }
+
+    /* SOC tree buttons: taller tap targets */
+    div[data-testid="stExpander"] .stButton > button {
+      min-height: 44px !important;
+      padding: 0.5rem 0.6rem !important;
+    }
+
+    /* ── SAL Seal CTA: responsive ── */
+    .sal-seal-cta {
+      padding: 1rem 0.75rem !important;
+    }
+    .sal-seal-cta-title {
+      font-size: 0.78rem !important;
+      letter-spacing: 0.04em !important;
+    }
+    .sal-seal-cta-sub {
+      font-size: 0.72rem !important;
+    }
+    .sal-seal-pillar {
+      font-size: 0.55rem !important;
+      padding: 0.3rem 0.5rem !important;
+      margin: 0 0.15rem 0.35rem !important;
+    }
+
+    /* ── SAL Command Interface: full-width ── */
+    .sal-cmd-hdr {
+      border-radius: 8px 8px 0 0 !important;
+      padding: 0.4rem 0.6rem !important;
+    }
+    .sal-cmd-body {
+      padding: 0.6rem 0.5rem !important;
+    }
+
+    /* ── AI Displacement Sales Floor: single column ── */
+    .sal-floor-card {
+      padding: 0.5rem 0.6rem !important;
+    }
+
+    /* ── Footer: compact ── */
+    .sal-footer {
+      font-size: 0.62rem !important;
+      padding: 0.75rem 0.3rem 0.5rem !important;
+    }
+    .sal-footer-metric {
+      font-size: 0.95rem !important;
+    }
+
+    /* ── Prevent horizontal scroll globally ── */
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {
+      overflow-x: hidden !important;
+    }
+
+    /* ── Bundle staging area cards: full-width ── */
+    .sal-bundle-card {
+      min-width: unset !important;
+      width: 100% !important;
+    }
+
+    /* ── O*NET outlook pill: wrap text ── */
+    .sal-outlook {
+      white-space: normal !important;
+      font-size: 0.68rem !important;
+    }
+
+    /* ── Intent router: stack pills ── */
+    .sal-intent-pills {
+      flex-wrap: wrap !important;
+      gap: 0.3rem !important;
+    }
+    .sal-intent-pill {
+      min-width: 45% !important;
+      flex: 1 1 45% !important;
+    }
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
