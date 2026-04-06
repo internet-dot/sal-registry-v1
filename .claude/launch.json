@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "SAL App",
-      "runtimeExecutable": ".venv/Scripts/streamlit.exe",
+      "runtimeExecutable": "C:/Users/theph/SAL - STANDARD AGENT LOGIC/.venv/Scripts/streamlit.exe",
       "runtimeArgs": ["run", "app.py", "--server.port", "8501"],
       "port": 8501
     }
