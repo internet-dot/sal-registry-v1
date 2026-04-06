@@ -2982,9 +2982,29 @@ def _inject_studio_styles() -> None:
       padding: 0.6rem 0.5rem !important;
     }
 
-    /* ── AI Displacement Sales Floor: single column ── */
+    /* ── AI Displacement Sales Floor: single column, no clipping ── */
     .sal-floor-card {
       padding: 0.5rem 0.6rem !important;
+      overflow: visible !important;
+    }
+    /* Seal inside card: shrink to 70px on mobile */
+    .sal-floor-card svg[width="100"] {
+      width: 70px !important;
+      height: 70px !important;
+    }
+    /* Percentage number: scale down so % symbol isn't clipped */
+    .sal-floor-card div[style*="font-size:1.8rem"] {
+      font-size: 1.4rem !important;
+    }
+    /* Sector label: allow wrapping instead of ellipsis */
+    .sal-floor-card div[style*="text-overflow:ellipsis"] {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+    }
+    /* Tech description line: ensure wrapping */
+    .sal-floor-card div[style*="font-size:0.68rem"] {
+      white-space: normal !important;
     }
 
     /* ── Footer: compact ── */
@@ -3023,6 +3043,23 @@ def _inject_studio_styles() -> None:
     .sal-intent-pill {
       min-width: 45% !important;
       flex: 1 1 45% !important;
+    }
+
+    /* ── Clearance badge: consistent glassmorphism on mobile ── */
+    .sal-clearance-badge {
+      font-size: 0.58rem !important;
+      padding: 0.15rem 0.4rem !important;
+      box-shadow: 0 0 8px rgba(22,163,74,0.35), inset 0 0 4px rgba(22,163,74,0.12) !important;
+    }
+    .sal-clearance-dot {
+      width: 6px !important;
+      height: 6px !important;
+    }
+
+    /* ── Spec card: tight margins on mobile ── */
+    .sal-doc {
+      margin-left: -0.25rem !important;
+      margin-right: -0.25rem !important;
     }
 
     /* ── Landing hero: mobile ── */
