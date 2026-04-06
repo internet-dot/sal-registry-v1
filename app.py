@@ -1879,7 +1879,7 @@ def _steps_to_html(steps: list[Any]) -> str:
     return f"<ol class='sal-steps'>{''.join(parts)}</ol>"
 
 
-def _render_logic_spec_html_card(*, selected_soc: str, chosen_row: dict[str, Any] | None, logic: dict[str, Any] | None, browse_mode: bool, guardrails: dict[str, Any] | None = None) -> None:
+def _render_logic_spec_html_card(*, selected_soc: str, chosen_row: dict[str, Any] | None, logic: dict[str, Any] | None, browse_mode: bool, guardrails: dict[str, Any] | None = None, authenticated: bool = False) -> None:
     display_title = str((chosen_row or {}).get("title") or "Select a role from the Federal Ledger")
     is_custom  = chosen_row is not None and chosen_row.get("is_custom") is True
     is_verified = chosen_row is not None  # every selected mock row is VERIFIED
@@ -2056,7 +2056,45 @@ def _render_logic_spec_html_card(*, selected_soc: str, chosen_row: dict[str, Any
     _seal_stamp_uri = _great_seal_data_uri()
     _cert_serial = f"SAL-{(selected_soc or '').replace('.','').replace('-','')}-2026"
     _issue_date  = datetime.now(timezone.utc).strftime("%B %d, %Y").upper()
-    st.markdown(f"""
+
+    # ── PUBLIC SECTION (always visible): clearance badge, role name, SOC code, primary directive
+    # ── RESTRICTED SECTION (blurred for unauthenticated): execution steps, toolbox, guardrails
+    _github_svg = (
+        '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">'
+        '<path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 '
+        '5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94'
+        '-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87'
+        '.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 '
+        '2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 '
+        '2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 '
+        '2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
+    )
+    _stripe_lifetime_url = (_secret_get("STRIPE_LIFETIME_LINK") or _secret_get("STRIPE_PAYMENT_LINK") or "").strip()
+
+    _gate_cta_html = ""
+    if not authenticated and chosen_row:
+        _gate_cta_html = f"""
+<div class="sal-gate-overlay">
+  <div class="sal-gate-card">
+    <span class="sal-gate-lock-icon">&#128274;</span>
+    <span class="sal-gate-badge-launch">FOUNDING MEMBER PREVIEW</span>
+    <h3>Full Logic Specification Locked</h3>
+    <p>Execution steps, compliance guardrails, and MCP export require authentication.<br>
+    Unlock the complete federal-grade specification for <strong>{escape(display_title)}</strong>.</p>
+    <a class="sal-gate-btn-github" href="#" onclick="return false;">
+      {_github_svg}
+      Sign In with GitHub &mdash; Unlock 3 Free Daily Exports
+    </a>
+    <div class="sal-gate-divider">or</div>
+    {"<a class='sal-gate-btn-lifetime' href='" + escape(_stripe_lifetime_url) + "' target='_blank' rel='noopener noreferrer'>&#9889; Unlock Lifetime Unlimited Access &mdash; $10 (Launch Special)</a>" if _stripe_lifetime_url else "<a class='sal-gate-btn-lifetime' href='#' onclick='return false;'>&#9889; Unlock Lifetime Unlimited Access &mdash; $10 (Launch Special)</a>"}
+    <p style="font-size:0.68rem;color:#94a3b8;margin:0.85rem 0 0;font-family:'Courier New',monospace;letter-spacing:0.06em">
+      ONE-TIME PAYMENT &nbsp;&#9670;&nbsp; NO SUBSCRIPTION &nbsp;&#9670;&nbsp; FOREVER ACCESS</p>
+  </div>
+</div>"""
+
+    if authenticated or not chosen_row:
+        # ── FULL ACCESS: render everything visible ──────────────────────────
+        st.markdown(f"""
 <div class="{doc_class}">
   <div class="sal-watermark-layer" aria-hidden="true"><span>SAL: OFFICIAL SOURCE OF TRUTH</span></div>
   <div class="sal-doc-content">
@@ -2078,6 +2116,36 @@ def _render_logic_spec_html_card(*, selected_soc: str, chosen_row: dict[str, Any
     {browse_note}
   </div>
 </div>
+""", unsafe_allow_html=True)
+    else:
+        # ── BLURRED TEASE: public hook (role + SOC + directive) + blurred restricted ──
+        st.markdown(f"""
+<div class="{doc_class}">
+  <div class="sal-watermark-layer" aria-hidden="true"><span>SAL: OFFICIAL SOURCE OF TRUTH</span></div>
+  <div class="sal-doc-content">
+    {clearance_badge}
+    <img src="{_seal_stamp_uri}" class="sal-notary-seal" alt="Official Seal of SAL"/>
+    <h4 style="margin-top:0;padding-right:7.5rem;padding-top:0.1rem;color:#0b2a6f">Logic Specification</h4>
+    <div class="sal-cert-meta">
+      <span>ISSUED BY: STANDARD AGENT LOGIC REGISTRY &nbsp;&#9670;&nbsp; OFFICE OF AI LABOR STANDARDS</span>
+      <span class="sal-cert-serial">CERT NO: {_cert_serial}</span>
+    </div>
+    <p style="margin:0.2rem 0 0.4rem"><strong>{escape(display_title)}</strong><br>
+    <code style="font-size:0.9rem">{escape(selected_soc or "\u2014")}</code></p>
+    {onet_block}
+    {pd_html}
+    <div class="sal-restricted-wrap">
+      <div class="sal-restricted-blur">
+        {steps_html}
+        {tb_html}
+        {gr_html}
+      </div>
+    </div>
+    <p style="font-size:0.78rem;color:#64748b;margin:0.8rem 0 0">Rendered: {rendered_ts}</p>
+    {browse_note}
+  </div>
+</div>
+{_gate_cta_html}
 """, unsafe_allow_html=True)
 
 
@@ -3638,6 +3706,150 @@ def _inject_studio_styles() -> None:
     background: transparent !important;
     padding: 0.1rem 1rem 0.25rem !important;
   }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     FREEMIUM BLUR GATE — Restricted content overlay for unauthenticated users
+     ══════════════════════════════════════════════════════════════════════════ */
+  .sal-restricted-wrap {
+    position: relative;
+    margin-top: 0.5rem;
+  }
+  .sal-restricted-blur {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    filter: blur(5px);
+    opacity: 0.6;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sal-gate-overlay {
+    position: relative;
+    margin-top: -2rem;
+    z-index: 50;
+  }
+  .sal-gate-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 2rem 1.75rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 0 0 1px rgba(30,64,175,0.06);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .sal-gate-card h3 {
+    font-family: 'Courier New','Lucida Console',monospace;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #0b2a6f;
+    margin: 0 0 0.4rem;
+  }
+  .sal-gate-card p {
+    font-size: 0.82rem;
+    color: #475569;
+    line-height: 1.55;
+    margin: 0 0 1.25rem;
+  }
+  .sal-gate-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    font-family: 'Courier New',monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+  .sal-gate-divider::before,
+  .sal-gate-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+  }
+  .sal-gate-btn-github {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1.5px solid #334155;
+    border-radius: 6px;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .sal-gate-btn-github:hover {
+    border-color: #475569;
+    box-shadow: 0 0 12px rgba(15,23,42,0.25);
+    color: #f8fafc;
+    text-decoration: none;
+  }
+  .sal-gate-btn-github svg {
+    width: 18px;
+    height: 18px;
+    fill: #f8fafc;
+    flex-shrink: 0;
+  }
+  .sal-gate-btn-lifetime {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+    background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+    color: #f0fdf4;
+    font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1.5px solid #16a34a;
+    border-radius: 6px;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    cursor: pointer;
+    box-sizing: border-box;
+    box-shadow: 0 0 18px rgba(22,163,74,0.25);
+  }
+  .sal-gate-btn-lifetime:hover {
+    box-shadow: 0 0 24px rgba(22,163,74,0.4);
+    color: #f0fdf4;
+    text-decoration: none;
+  }
+  .sal-gate-badge-launch {
+    display: inline-block;
+    font-family: 'Courier New',monospace;
+    font-size: 0.6rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f59e0b;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .sal-gate-lock-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.6rem;
+    display: block;
+    opacity: 0.7;
+  }
 </style>
 """, unsafe_allow_html=True)
 
@@ -3981,8 +4193,22 @@ def _inject_studio_styles() -> None:
   .sal-intent-sub   { color: #475569 !important; }
   .sal-intent-banner { background: linear-gradient(90deg,#020c1b 0%,#031124 100%) !important; }
 
+  /* Freemium gate card — dark mode */
+  .sal-gate-card {
+    background: linear-gradient(145deg, #0f172a 0%, #0b1328 55%, #071540 100%) !important;
+    border-color: #1d4ed855 !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(29,78,216,0.15) !important;
+  }
+  .sal-gate-card h3 { color: #93c5fd !important; }
+  .sal-gate-card p { color: #64748b !important; }
+  .sal-gate-divider { color: #475569 !important; }
+  .sal-gate-divider::before,
+  .sal-gate-divider::after { background: #1d4ed833 !important; }
+  .sal-gate-lock-icon { color: #93c5fd !important; }
+
   /* .sal-doc STAYS white — certificate on dark background = premium */
   /* All other dark custom elements already have dark bg set inline */
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -5534,17 +5760,45 @@ def _render_col_engine(*, client, browse_mode: bool) -> None:
     _guardrails = None
     if selected_soc and not browse_mode and client is not None:
         _guardrails = fetch_guardrails_for_soc(client, selected_soc)
+    _is_authenticated = bool(st.session_state.get("authenticated", False))
     _render_logic_spec_html_card(
         selected_soc=selected_soc,
         chosen_row=chosen_row,
         logic=logic,
         browse_mode=browse_mode,
         guardrails=_guardrails,
+        authenticated=_is_authenticated,
     )
 
-    # ── Agent Bundle — Shopping Cart ─────────────────────────────────────────
+    # ── GitHub sign-in simulation (Streamlit button gate) ───────────────────
+    # Real OAuth would redirect to GitHub; for now this is a session toggle
+    if not _is_authenticated and selected_soc and chosen_row:
+        _gh_col1, _gh_col2 = st.columns(2)
+        with _gh_col1:
+            if st.button("Sign In with GitHub (3 Free Exports)", key="sal_gate_github_btn",
+                         use_container_width=True, type="secondary"):
+                st.session_state["authenticated"] = True
+                st.session_state["auth_provider"] = "github"
+                st.session_state["daily_export_count"] = 0
+                st.session_state["auth_export_date"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                st.rerun()
+        with _gh_col2:
+            if st.button("Lifetime Access — $10", key="sal_gate_lifetime_btn",
+                         use_container_width=True, type="primary"):
+                _stripe_lt = (_secret_get("STRIPE_LIFETIME_LINK") or _secret_get("STRIPE_PAYMENT_LINK") or "").strip()
+                if _stripe_lt:
+                    st.markdown(
+                        f'<meta http-equiv="refresh" content="0;url={_stripe_lt}">',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.session_state["authenticated"] = True
+                    st.session_state["auth_provider"] = "stripe_lifetime"
+                    st.rerun()
+
+    # ── Agent Bundle — Shopping Cart (requires authentication) ──────────────
     bundle: list = st.session_state.get("agent_bundle", [])
-    if selected_soc and chosen_row:
+    if selected_soc and chosen_row and _is_authenticated:
         already_in = any(r.get("soc_code") == selected_soc for r in bundle)
         role_title = str(chosen_row.get("title") or selected_soc)
         if already_in:
@@ -5880,6 +6134,15 @@ def main() -> None:
     # Detect Stripe redirect — ?checkout=success sets the payment flag for this session
     if st.query_params.get("checkout") == "success":
         st.session_state["payment_verified"] = True
+    # ── Freemium auth gate — public visitors see blurred restricted content ──
+    if "authenticated" not in st.session_state:
+        st.session_state["authenticated"] = False
+    if "daily_export_count" not in st.session_state:
+        st.session_state["daily_export_count"] = 0
+    if "auth_provider" not in st.session_state:
+        st.session_state["auth_provider"] = None  # "github" | "stripe_lifetime"
+    if "auth_export_date" not in st.session_state:
+        st.session_state["auth_export_date"] = ""
 
     _inject_studio_styles()
 
